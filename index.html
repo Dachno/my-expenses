@@ -50,6 +50,12 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 .monthbar strong{font-size:1.1rem}
+.monthbtn{border:0;background:var(--soft);font:inherit;font-weight:700;font-size:1.1rem;color:var(--ink);padding:8px 16px;border-radius:12px;cursor:pointer;min-height:44px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mcell{font:inherit;font-size:1rem;text-transform:capitalize;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;min-height:52px;cursor:pointer}
+.mcell.has{color:var(--ink);font-weight:600}
+.mcell.now{border-color:var(--accent)}
+.mcell.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .bigsum{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
 .bar{height:8px;background:var(--bar);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--c1);border-radius:99px}
@@ -378,7 +384,7 @@ function viewWydatki(){
       <button class="btn">Dodaj wydatek</button>
     </form>
   </div>
-  <div class="monthbar"><button class="icon-btn" data-act="prevMonth" aria-label="Poprzedni miesiąc">‹</button><strong>${monthLabel(m)}</strong><button class="icon-btn" data-act="nextMonth" aria-label="Następny miesiąc">›</button></div>
+  <div class="monthbar"><button class="icon-btn" data-act="prevMonth" aria-label="Poprzedni miesiąc">‹</button><button class="monthbtn" data-act="pickMonth">${monthLabel(m)} ▾</button><button class="icon-btn" data-act="nextMonth" aria-label="Następny miesiąc">›</button></div>
   <div class="card">
     <div class="stat"><div><span class="muted small">Wydano w tym miesiącu</span><span class="bigsum num" style="display:block">${zl(total)}</span></div>
     ${planned? `<div><span class="muted small">Plan stałych</span><b class="num">${zl0(planned)}</b></div><div><span class="muted small">Poza planem</span><b class="num">${zl0(offPlan)}</b></div>`:''}</div>
@@ -419,6 +425,17 @@ function editPlan(){
       toast("Plan zapisany");
     });
   dlg.dataset.planTpl = rowHtml();
+}
+
+function pickerHtml(y){
+  const has = new Set(S.expenses.map(e=>monthOf(e.date))), nowM = todayStr().slice(0,7);
+  return `<div class="monthbar" style="margin:0 0 10px"><button type="button" class="icon-btn" data-act="pickerYear" data-d="-1" aria-label="Poprzedni rok">‹</button><strong>${y}</strong><button type="button" class="icon-btn" data-act="pickerYear" data-d="1" aria-label="Następny rok">›</button></div>
+  <div class="mgrid">${MSHORT.map((n,i)=>{ const m = y+"-"+String(i+1).padStart(2,"0"); return `<button type="button" class="mcell ${m===ui.month?'sel':''} ${m===nowM?'now':''} ${has.has(m)?'has':''}" data-act="setMonth" data-m="${m}">${n}</button>`; }).join("")}</div>`;
+}
+function openMonthPicker(){
+  const y = +ui.month.slice(0,4), nowM = todayStr().slice(0,7);
+  openDialog(`<h2>Wybierz miesiąc</h2><div id="pickerBody" data-year="${y}">${pickerHtml(y)}</div>
+    <div class="actions"><button type="button" class="btn ghost" data-act="setMonth" data-m="${nowM}">Bieżący miesiąc</button><span class="spacer"></span><button class="btn ghost" data-cancel formnovalidate>Zamknij</button></div>`, async()=>true);
 }
 
 /* ============================================================ tab: prąd */
@@ -640,6 +657,9 @@ function render(){
 }
 const A = {
   tab(el){ ui.tab = el.dataset.tab; pref.set("tab", ui.tab); render(); scrollTo(0,0); },
+  pickMonth(){ openMonthPicker(); },
+  pickerYear(el){ const b = $("#pickerBody"), y = +b.dataset.year + (+el.dataset.d); b.dataset.year = y; b.innerHTML = pickerHtml(y); },
+  setMonth(el){ ui.month = el.dataset.m; dlg.close(); render(); scrollTo(0,0); },
   prevMonth(){ ui.month = addMonth(ui.month,-1); render(); },
   nextMonth(){ ui.month = addMonth(ui.month,1); render(); },
   chip(el){ ui.quickCat = ui.quickCat===el.dataset.cat ? "" : el.dataset.cat; const i=$("#f-cat"); if(i) i.value = ui.quickCat; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c.dataset.cat===ui.quickCat)); $("#f-amount")?.focus(); },
