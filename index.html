@@ -378,9 +378,9 @@ function viewWydatki(){
         <div><label>Kwota (zł)</label><input name="amount" id="f-amount" inputmode="decimal" placeholder="0,00" required></div>
         <div><label>Data</label><input name="date" type="date" value="${todayStr()}" required></div>
       </div>
+      <div><label>Opis (opcjonalnie)</label><input name="description" placeholder="na co poszło"></div>
       <div><label>Kategoria</label><input name="category" id="f-cat" list="cats" value="${esc(ui.quickCat)}" placeholder="np. Zakupy" required>${catList()}
         <div class="chips">${chips}</div></div>
-      <div><label>Opis (opcjonalnie)</label><input name="description" placeholder="na co poszło"></div>
       <button class="btn">Dodaj wydatek</button>
     </form>
   </div>
@@ -404,8 +404,8 @@ function editExpense(id){
   const e = S.expenses.find(x=>x.id===id);
   openDialog(`<h2>Edytuj wydatek</h2>
     <div class="grid g2">${fld("Kwota (zł)","amount",String(e.amount).replace(".",","),'inputmode="decimal" required')}${fld("Data","date",e.date,'type="date" required')}</div>
-    <div><label>Kategoria</label><input name="category" list="cats" value="${esc(e.category)}" required>${catList()}</div>
-    ${fld("Opis","description",e.description)}${actions(true)}`,
+    ${fld("Opis","description",e.description)}
+    <div><label>Kategoria</label><input name="category" list="cats" value="${esc(e.category)}" required>${catList()}</div>${actions(true)}`,
     async fd => { const a = parseNum(fd.get("amount")); if (!(a>0)) { alert("Podaj kwotę"); return false; }
       await store.update("expenses", id, { amount:a, date:fd.get("date"), category:fd.get("category").trim(), description:fd.get("description").trim() }); toast("Zapisano"); },
     { onDelete: () => store.remove("expenses", id) });
