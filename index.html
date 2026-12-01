@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domowe finanse</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanse">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f5f4ef; --card:#fff; --ink:#1d1c1a; --muted:#6a685f; --line:#e5e2d8; --soft:#efede4;
+  --accent:#0f766e; --accent-ink:#fff; --bad:#b42318; --good:#15803d; --warn:#b45309;
+  --c1:#0f766e; --c2:#d97706; --c3:#6366f1; --bar:#e9e6db;
+  --r:14px; --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141412; --card:#1e1d1a; --ink:#f2f0e9; --muted:#a3a198; --line:#34322d; --soft:#2a2823;
+    --accent:#2dd4bf; --accent-ink:#04211e; --bad:#f87171; --good:#4ade80; --warn:#fbbf24;
+    --c1:#2dd4bf; --c2:#fbbf24; --c3:#a5b4fc; --bar:#2c2a25; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:780px;margin:0 auto;padding:12px 16px 110px}
+h1{font-size:1.25rem;margin:0}
+h2{font-size:1.05rem;margin:0 0 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 4px;max-width:780px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.muted{color:var(--muted)} .small{font-size:.85rem} .right{text-align:right} .num{font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:1fr 1fr 1fr}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px;min-height:44px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;min-height:44px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.9rem}
+.btn:disabled{opacity:.5}
+.icon-btn{border:0;background:var(--soft);color:var(--ink);width:44px;height:44px;border-radius:12px;font-size:1.2rem;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;min-height:36px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.monthbar strong{font-size:1.1rem}
+.bigsum{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
+.bar{height:8px;background:var(--bar);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--c1);border-radius:99px}
+.bar.over>i{background:var(--bad)}
+.planrow{padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.planrow:first-of-type{border-top:0}
+.planrow .l{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
+.list .item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center}
+.list .item:first-child{border-top:0}
+.item .t{min-width:0}.item .t b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:.75rem;color:var(--muted);background:var(--soft);border-radius:99px;padding:1px 9px;margin-right:6px}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 4px;border-top:1px solid var(--line);text-align:right}
+tr.click{cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs .in{display:flex;width:100%;max-width:780px}
+nav.tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:.78rem;padding:8px 2px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+nav.tabs button span.ic{font-size:1.35rem;line-height:1}
+nav.tabs button.on{color:var(--accent);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px;display:grid;gap:12px}
+dialog .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+dialog .actions .spacer{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;font-size:.92rem;max-width:calc(100vw - 32px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.banner{background:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:.85rem;color:var(--muted);margin:8px 0}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;font-size:.88rem;padding:6px 12px;border-radius:8px;cursor:pointer;min-height:34px}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.chart svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;touch-action:pan-y}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hbar{display:grid;grid-template-columns:minmax(110px,46%) 1fr auto;gap:8px;align-items:center;padding:5px 0;font-size:.9rem}
+.hbar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:9px;font-size:.82rem;white-space:pre;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.stat{display:flex;gap:18px;flex-wrap:wrap}
+.stat div b{display:block;font-size:1.25rem}
+@media (max-width:420px){.g3{grid-template-columns:1fr 1fr}.bigsum{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="tip"></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ============================================================ helpers */
+const CFG = window.APP_CONFIG || {};
+const TABLES = ["expenses","month_plans","electricity_readings","tariffs","construction"];
+const MONTHS = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+const MSHORT = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr = () => new Date().toLocaleDateString("sv");
+const monthOf = d => d.slice(0,7);
+const monthLabel = m => MONTHS[+m.slice(5,7)-1] + " " + m.slice(0,4);
+const monthShort = m => MSHORT[+m.slice(5,7)-1] + " " + m.slice(2,4);
+const addMonth = (m,n) => { const d = new Date(+m.slice(0,4), +m.slice(5,7)-1+n, 1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
+const nf2 = new Intl.NumberFormat("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf0 = new Intl.NumberFormat("pl-PL",{maximumFractionDigits:0});
+const nf1 = new Intl.NumberFormat("pl-PL",{maximumFractionDigits:1});
+const zl = n => nf2.format(n||0) + " zł";
+const zl0 = n => nf0.format(Math.round(n||0)) + " zł";
+const kwh = n => nf0.format(Math.round(n||0));
+const parseNum = v => { const x = parseFloat(String(v ?? "").replace(/\s/g,"").replace(",",".")); return Number.isFinite(x) ? x : NaN; };
+const sum = (a, f=x=>x) => a.reduce((s,x)=>s+(+f(x)||0),0);
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-"+Date.now()+"-"+Math.random().toString(16).slice(2));
+const pref = {
+  get(k,d){ try{ const v = localStorage.getItem("fin:"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem("fin:"+k, JSON.stringify(v)); }catch(e){} }
+};
+let toastTimer;
+function toast(msg){
+  document.querySelectorAll(".toast").forEach(t=>t.remove());
+  const t = document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.remove(), 2600);
+}
+
+/* ============================================================ state */
+const S = { expenses:[], month_plans:[], electricity_readings:[], tariffs:[], construction:[] };
+const ui = {
+  tab: pref.get("tab","wydatki"),
+  month: todayStr().slice(0,7),
+  range: pref.get("range",12),
+  withBuild: pref.get("withBuild",true),
+  quickCat: ""
+};
+
+/* ============================================================ data layer */
+let sb = null, demo = false, userEmail = "";
+const DEMO_KEY = "fin:demo-data-v1";
+const store = {
+  async loadAll(){
+    if (demo){
+      let d = {}; try{ d = JSON.parse(localStorage.getItem(DEMO_KEY)||"{}"); }catch(e){}
+      TABLES.forEach(t => S[t] = d[t] || []);
+      return;
+    }
+    for (const t of TABLES){
+      let all = [], from = 0;
+      for(;;){
+        const { data, error } = await sb.from(t).select("*").range(from, from+999);
+        if (error) throw error;
+        all = all.concat(data); if (data.length < 1000) break; from += 1000;
+      }
+      S[t] = all;
+    }
+  },
+  saveDemo(){ try{ localStorage.setItem(DEMO_KEY, JSON.stringify(S)); }catch(e){ toast("Nie można zapisać w tej przeglądarce"); } },
+  async insert(t, rows){
+    rows = Array.isArray(rows) ? rows : [rows];
+    if (demo){
+      const out = rows.map(r => ({ id: uuid(), created_at: new Date().toISOString(), ...r }));
+      S[t].push(...out); this.saveDemo(); return out;
+    }
+    const { data, error } = await sb.from(t).insert(rows).select();
+    if (error) throw error; S[t].push(...data); return data;
+  },
+  async update(t, id, patch){
+    if (demo){ const r = S[t].find(x=>x.id===id); Object.assign(r, patch); this.saveDemo(); return r; }
+    const { data, error } = await sb.from(t).update(patch).eq("id", id).select().single();
+    if (error) throw error;
+    const i = S[t].findIndex(x=>x.id===id); S[t][i] = data; return data;
+  },
+  async remove(t, id){
+    if (!demo){ const { error } = await sb.from(t).delete().eq("id", id); if (error) throw error; }
+    S[t] = S[t].filter(x=>x.id!==id); if (demo) this.saveDemo();
+  },
+  async upsertPlans(rows){
+    if (!rows.length) return;
+    if (demo){
+      rows.forEach(r => { const e = S.month_plans.find(x=>x.month===r.month && x.category===r.category);
+        if (e) e.planned = r.planned; else S.month_plans.push({ id: uuid(), ...r }); });
+      this.saveDemo(); return;
+    }
+    const { data, error } = await sb.from("month_plans").upsert(rows, { onConflict:"month,category" }).select();
+    if (error) throw error;
+    data.forEach(r => { const i = S.month_plans.findIndex(x=>x.id===r.id); if (i>=0) S.month_plans[i]=r; else S.month_plans.push(r); });
+  }
+};
+
+/* ============================================================ domain logic */
+const num = v => Number(v);
+function categoriesByUse(){
+  const c = {};
+  S.expenses.forEach(e => c[e.category] = (c[e.category]||0)+1);
+  S.month_plans.forEach(p => c[p.category] = (c[p.category]||0)+1);
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+}
+function quickCats(){
+  const cut = new Date(); cut.setDate(cut.getDate()-120); const cs = cut.toLocaleDateString("sv");
+  const c = {};
+  S.expenses.filter(e=>e.date>=cs).forEach(e => c[e.category] = (c[e.category]||0)+1);
+  let top = Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+  if (top.length < 5) top = categoriesByUse().slice(0,8);
+  return top;
+}
+function effectivePlan(m){
+  const key = m + "-01";
+  let rows = S.month_plans.filter(p => p.month === key);
+  if (rows.length) return { rows, from: null };
+  const months = [...new Set(S.month_plans.map(p=>p.month))].filter(x => x < key).sort();
+  if (!months.length) return { rows: [], from: null };
+  const last = months[months.length-1];
+  return { rows: S.month_plans.filter(p => p.month === last), from: last.slice(0,7) };
+}
+function tariffFor(date){
+  const ts = [...S.tariffs].sort((a,b)=>a.valid_from<b.valid_from?-1:1);
+  let t = null; for (const x of ts) if (x.valid_from <= date) t = x;
+  return t || ts[0] || null;
+}
+function tariffCost(date, dd, nn, months=1){
+  const t = tariffFor(date); if (!t) return null;
+  return dd*num(t.price_day) + nn*num(t.price_night) + months*num(t.fixed_fee) + (dd+nn)*num(t.per_kwh_fee);
+}
+function usageRows(){
+  const rs = [...S.electricity_readings].sort((a,b)=>a.date<b.date?-1:1);
+  return rs.map((r,i) => {
+    if (!i) return { ...r, base:true };
+    const p = rs[i-1];
+    const dd = r.day_used!=null ? num(r.day_used) : num(r.day_kwh)-num(p.day_kwh);
+    const nn = r.night_used!=null ? num(r.night_used) : num(r.night_kwh)-num(p.night_kwh);
+    return { ...r, dd, nn, total: dd+nn, cost: tariffCost(r.date, dd, nn, r.months||1) };
+  });
+}
+
+/* ============================================================ SVG charts */
+function niceScale(max){
+  max = Math.max(max, 1);
+  const raw = max/4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(m=>m*mag).find(s=>s*4>=max);
+  return { step, top: step*4 };
+}
+function axisFmt(n){
+  if (n>=1e6) return nf1.format(n/1e6)+" mln";
+  if (n>=1000) return nf1.format(n/1000)+" tys.";
+  return nf0.format(n);
+}
+function xLabels(labels, W, padL, padR){
+  const slot = (W-padL-padR)/labels.length, every = Math.max(1, Math.ceil(34/slot));
+  return { slot, every };
+}
+function barChart({labels, series, stacked=true, h=210, fmt=zl0, tipFmt}){
+  const W=420, H=h, padL=58, padR=6, padT=8, padB=24;
+  const n = labels.length; if (!n) return '<p class="muted small">Brak danych w tym okresie.</p>';
+  const totals = labels.map((_,i)=> stacked ? sum(series, s=>s.values[i]) : Math.max(...series.map(s=>s.values[i]||0)));
+  const sc = niceScale(Math.max(...totals,1));
+  const ih = H-padT-padB, slot = (W-padL-padR)/n, bw = Math.min(slot*.7, 38);
+  const y = v => padT + ih - (v/sc.top)*ih;
+  let g = "";
+  for (let k=0;k<=4;k++){
+    const v = sc.step*k;
+    g += `<line class="ax" x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}" ${k?'stroke-dasharray="3 4"':''}/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end">${axisFmt(v)}</text>`;
+  }
+  const { every } = xLabels(labels, W, padL, padR);
+  let bars = "", hit = "";
+  labels.forEach((lb,i)=>{
+    const cx = padL + slot*i + slot/2;
+    if (stacked){
+      let acc = 0;
+      series.forEach(s=>{ const v = s.values[i]||0; if (v>0){ bars += `<rect x="${cx-bw/2}" y="${y(acc+v)}" width="${bw}" height="${Math.max(0,y(acc)-y(acc+v))}" rx="2" fill="${s.color}"/>`; } acc += v; });
+    } else {
+      const m = series.length, w = bw/m;
+      series.forEach((s,j)=>{ const v = s.values[i]||0; bars += `<rect x="${cx-bw/2+j*w}" y="${y(v)}" width="${w-1}" height="${Math.max(0,y(0)-y(v))}" rx="2" fill="${s.color}"/>`; });
+    }
+    if (i % every === 0 || i === n-1 && every===1) g += `<text x="${cx}" y="${H-6}" text-anchor="middle">${esc(lb)}</text>`;
+    const tip = lb + "\n" + series.map(s=>`${s.name}: ${(tipFmt||fmt)(s.values[i]||0)}`).join("\n") + (stacked && series.length>1 ? `\nRazem: ${(tipFmt||fmt)(totals[i])}` : "");
+    hit += `<rect data-tip="${esc(tip)}" x="${padL+slot*i}" y="${padT}" width="${slot}" height="${ih}" fill="transparent"/>`;
+  });
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}${bars}${hit}</svg></div>`;
+}
+function lineChart({labels, values, color="var(--c1)", h=210, fmt=zl0, name="Suma"}){
+  const W=420, H=h, padL=58, padR=10, padT=10, padB=24, n=labels.length;
+  if (!n) return '<p class="muted small">Brak danych w tym okresie.</p>';
+  const sc = niceScale(Math.max(...values,1)), ih=H-padT-padB, iw=W-padL-padR;
+  const x = i => padL + (n===1 ? iw/2 : iw*i/(n-1)), y = v => padT+ih-(v/sc.top)*ih;
+  let g = "";
+  for (let k=0;k<=4;k++){ const v=sc.step*k; g += `<line class="ax" x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}" ${k?'stroke-dasharray="3 4"':''}/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end">${axisFmt(v)}</text>`; }
+  const every = Math.max(1, Math.ceil(34/(iw/n)));
+  labels.forEach((lb,i)=>{ if (i%every===0) g += `<text x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(lb)}</text>`; });
+  const pts = values.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+  const area = `${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}`;
+  let hit = "";
+  const slot = iw/Math.max(n-1,1);
+  labels.forEach((lb,i)=>{ hit += `<rect data-tip="${esc(lb+"\n"+name+": "+fmt(values[i]))}" x="${x(i)-slot/2}" y="${padT}" width="${slot}" height="${ih}" fill="transparent"/>`; });
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}<polygon points="${area}" fill="${color}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${n<=36?values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${color}"/>`).join(""):""}${hit}</svg></div>`;
+}
+function hbars(items, fmt=zl0){
+  if (!items.length) return '<p class="muted small">Brak danych w tym okresie.</p>';
+  const max = Math.max(...items.map(i=>i.value),1);
+  return items.map(i=>`<div class="hbar"><span class="nm" title="${esc(i.name)}">${esc(i.name)}</span><div class="bar"><i style="width:${Math.max(2,i.value/max*100)}%"></i></div><span class="num">${fmt(i.value)}</span></div>`).join("");
+}
+const tip = $("#tip");
+function showTip(e){
+  const el = e.target.closest("[data-tip]"); if (!el){ tip.style.display="none"; return; }
+  tip.textContent = el.getAttribute("data-tip"); tip.style.display="block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 12, y = e.clientY - h - 12; if (y < 6) y = e.clientY + 16; if (x + w > innerWidth - 6) x = innerWidth - w - 6;
+  tip.style.left = Math.max(6,x)+"px"; tip.style.top = y+"px";
+}
+document.addEventListener("pointermove", e => { if (e.pointerType==="mouse") showTip(e); });
+document.addEventListener("pointerdown", showTip);
+document.addEventListener("pointerup", e => { if (e.pointerType!=="mouse") setTimeout(()=>{ tip.style.display="none"; }, 1800); });
+
+/* ============================================================ dialogs */
+const dlg = $("#dlg");
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+function openDialog(html, onSubmit, extra={}){
+  dlg.innerHTML = `<form method="dialog" autocomplete="off">${html}</form>`;
+  const f = $("form", dlg);
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = e.submitter; if (btn && btn.dataset.cancel !== undefined){ dlg.close(); return; }
+    if (btn && btn.dataset.del !== undefined){
+      if (!confirm("Na pewno usunąć?")) return;
+      try { await extra.onDelete(); dlg.close(); render(); toast("Usunięto"); } catch(err){ fail(err); }
+      return;
+    }
+    try { const ok = await onSubmit(new FormData(f)); if (ok !== false){ dlg.close(); render(); } } catch(err){ fail(err); }
+  });
+  if (!dlg.open) dlg.showModal();
+  const first = $("input:not([type=hidden]),select", f); if (first && matchMedia("(pointer:fine)").matches) first.focus();
+}
+function fail(err){ console.error(err); alert("Nie udało się zapisać: " + (err.message || err)); }
+const fld = (label, name, val="", attrs="") => `<div><label>${label}</label><input name="${name}" value="${esc(val)}" ${attrs}></div>`;
+const actions = (del) => `<div class="actions">${del?'<button class="btn danger" data-del formnovalidate>Usuń</button>':''}<span class="spacer"></span><button class="btn ghost" data-cancel formnovalidate>Anuluj</button><button class="btn">Zapisz</button></div>`;
+const catList = () => `<datalist id="cats">${categoriesByUse().map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
+
+/* ============================================================ tab: wydatki */
+function viewWydatki(){
+  const m = ui.month, items = S.expenses.filter(e => monthOf(e.date) === m).sort((a,b)=> a.date<b.date?1: a.date>b.date?-1 : (b.created_at||"")>(a.created_at||"")?1:-1);
+  const total = sum(items, e=>e.amount);
+  const plan = effectivePlan(m);
+  const actual = {}; items.forEach(e => actual[e.category] = (actual[e.category]||0) + num(e.amount));
+  const planned = sum(plan.rows, p=>p.planned);
+  const planCats = new Set(plan.rows.map(p=>p.category));
+  const spentOnPlan = sum(plan.rows, p=>actual[p.category]||0);
+  const offPlan = total - spentOnPlan;
+  const rows = [...plan.rows].sort((a,b)=>num(b.planned)-num(a.planned)).map(p=>{
+    const a = actual[p.category]||0, pl = num(p.planned), left = pl - a, pct = pl ? Math.min(100, a/pl*100) : 0;
+    return `<div class="planrow" data-act="planRow" data-cat="${esc(p.category)}" data-amt="${Math.max(left,0)}">
+      <div class="l"><span>${esc(p.category)}</span><span class="num small muted">${nf0.format(a)} / ${nf0.format(pl)} zł · ${left>=0 ? '<span>zostało '+nf0.format(left)+'</span>' : '<span class="neg">ponad plan '+nf0.format(-left)+'</span>'}</span></div>
+      <div class="bar ${a>pl+.5?'over':''}"><i style="width:${pct}%"></i></div></div>`;
+  }).join("");
+  const chips = quickCats().map(c=>`<button type="button" class="chip ${ui.quickCat===c?'on':''}" data-act="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  return `
+  <div class="card">
+    <h2>Nowy wydatek</h2>
+    <form data-form="addExpense" class="grid" autocomplete="off">
+      <div class="grid g2">
+        <div><label>Kwota (zł)</label><input name="amount" id="f-amount" inputmode="decimal" placeholder="0,00" required></div>
+        <div><label>Data</label><input name="date" type="date" value="${todayStr()}" required></div>
+      </div>
+      <div><label>Kategoria</label><input name="category" id="f-cat" list="cats" value="${esc(ui.quickCat)}" placeholder="np. Zakupy" required>${catList()}
+        <div class="chips">${chips}</div></div>
+      <div><label>Opis (opcjonalnie)</label><input name="description" placeholder="na co poszło"></div>
+      <button class="btn">Dodaj wydatek</button>
+    </form>
+  </div>
+  <div class="monthbar"><button class="icon-btn" data-act="prevMonth" aria-label="Poprzedni miesiąc">‹</button><strong>${monthLabel(m)}</strong><button class="icon-btn" data-act="nextMonth" aria-label="Następny miesiąc">›</button></div>
+  <div class="card">
+    <div class="stat"><div><span class="muted small">Wydano w tym miesiącu</span><span class="bigsum num" style="display:block">${zl(total)}</span></div>
+    ${planned? `<div><span class="muted small">Plan stałych</span><b class="num">${zl0(planned)}</b></div><div><span class="muted small">Poza planem</span><b class="num">${zl0(offPlan)}</b></div>`:''}</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Plan miesiąca</h2><button class="btn ghost sm" data-act="editPlan">Edytuj plan</button></div>
+    ${plan.from ? `<p class="muted small" style="margin:0 0 6px">Plan z miesiąca ${monthLabel(plan.from)} – zapisz go, aby ustalić dla tego miesiąca.</p>`:''}
+    ${rows || '<p class="muted small">Brak planu. Dodaj stałe, miesięczne wydatki przyciskiem „Edytuj plan”.</p>'}
+    ${rows ? '<p class="muted small" style="margin:8px 0 0">Dotknij pozycji, aby wpisać jej płatność.</p>':''}
+  </div>
+  <div class="card list">
+    <h2>Wydatki (${items.length})</h2>
+    ${items.map(e=>`<div class="item" data-act="editExpense" data-id="${e.id}"><div class="t"><b>${esc(e.description || e.category)}</b><span class="small muted"><span class="pill">${esc(e.category)}</span>${e.date.slice(8,10)}.${e.date.slice(5,7)}</span></div><span class="num"><b>${zl(e.amount)}</b></span></div>`).join("") || '<p class="muted small">Brak wydatków w tym miesiącu.</p>'}
+  </div>`;
+}
+function editExpense(id){
+  const e = S.expenses.find(x=>x.id===id);
+  openDialog(`<h2>Edytuj wydatek</h2>
+    <div class="grid g2">${fld("Kwota (zł)","amount",String(e.amount).replace(".",","),'inputmode="decimal" required')}${fld("Data","date",e.date,'type="date" required')}</div>
+    <div><label>Kategoria</label><input name="category" list="cats" value="${esc(e.category)}" required>${catList()}</div>
+    ${fld("Opis","description",e.description)}${actions(true)}`,
+    async fd => { const a = parseNum(fd.get("amount")); if (!(a>0)) { alert("Podaj kwotę"); return false; }
+      await store.update("expenses", id, { amount:a, date:fd.get("date"), category:fd.get("category").trim(), description:fd.get("description").trim() }); toast("Zapisano"); },
+    { onDelete: () => store.remove("expenses", id) });
+}
+function editPlan(){
+  const m = ui.month, key = m+"-01", plan = effectivePlan(m);
+  const rowHtml = (c="", p="") => `<div class="grid" style="grid-template-columns:1fr 110px 44px;gap:8px" data-planrow><input name="pc" list="cats" value="${esc(c)}" placeholder="Kategoria"><input name="pp" inputmode="decimal" value="${esc(p)}" placeholder="zł"><button type="button" class="icon-btn" data-act="planDel" aria-label="Usuń wiersz">✕</button></div>`;
+  openDialog(`<h2>Plan: ${monthLabel(m)}</h2><p class="muted small" style="margin:0">Stałe kwoty, które na pewno trzeba zapłacić w tym miesiącu.</p>
+    ${catList()}<div id="planrows" class="grid" style="gap:8px">${[...plan.rows].sort((a,b)=>num(b.planned)-num(a.planned)).map(p=>rowHtml(p.category, String(p.planned).replace(".",","))).join("")}</div>
+    <button type="button" class="btn ghost sm" data-act="planAdd" style="justify-self:start">+ Dodaj pozycję</button>${actions(false)}`,
+    async fd => {
+      const cs = fd.getAll("pc"), ps = fd.getAll("pp"), map = {};
+      cs.forEach((c,i)=>{ c = c.trim(); const p = parseNum(ps[i]); if (c && p>0) map[c] = p; });
+      const old = S.month_plans.filter(p=>p.month===key);
+      for (const o of old) if (!(o.category in map)) await store.remove("month_plans", o.id);
+      await store.upsertPlans(Object.entries(map).map(([category,planned])=>({ month:key, category, planned })));
+      toast("Plan zapisany");
+    });
+  dlg.dataset.planTpl = rowHtml();
+}
+
+/* ============================================================ tab: prąd */
+function viewPrad(){
+  const rows = usageRows(), real = rows.filter(r=>!r.base), last = real[real.length-1];
+  const last12 = real.slice(-12), avgKwh = last12.length ? sum(last12, r=>r.total)/last12.length : 0, avgCost = last12.length ? sum(last12, r=>r.cost)/last12.length : 0;
+  const lastRead = rows[rows.length-1];
+  const t = tariffFor(todayStr());
+  return `
+  <div class="card">
+    <h2>Nowy odczyt licznika</h2>
+    <form data-form="addReading" class="grid" id="readingForm" autocomplete="off">
+      <div class="grid g3">
+        <div><label>Data</label><input name="date" type="date" value="${todayStr()}" required></div>
+        <div><label>Taryfa dzienna (kWh)</label><input name="day" inputmode="decimal" placeholder="${lastRead? nf0.format(lastRead.day_kwh):''}" required></div>
+        <div><label>Taryfa nocna (kWh)</label><input name="night" inputmode="decimal" placeholder="${lastRead? nf0.format(lastRead.night_kwh):''}" required></div>
+      </div>
+      <details><summary class="small muted">Zmiana licznika lub dłuższy okres</summary>
+        <div class="grid g3" style="margin-top:8px">
+          <div><label>Zużycie dzienne (kWh)</label><input name="dayUsed" inputmode="decimal" placeholder="auto"></div>
+          <div><label>Zużycie nocne (kWh)</label><input name="nightUsed" inputmode="decimal" placeholder="auto"></div>
+          <div><label>Miesięcy w okresie</label><input name="months" inputmode="numeric" value="1"></div>
+        </div>
+        <p class="muted small">Wypełnij zużycie ręcznie tylko, gdy licznik został wymieniony lub wyzerowany.</p></details>
+      <div id="readingPreview" class="muted small">Wpisz odczyty, aby zobaczyć szacowany koszt.</div>
+      <button class="btn">Zapisz odczyt</button>
+    </form>
+  </div>
+  ${last ? `<div class="card"><div class="stat">
+    <div><span class="muted small">Ostatni okres (${monthLabel(monthOf(last.date))})</span><b class="num">${kwh(last.total)} kWh</b><span class="num">${zl(last.cost)}</span></div>
+    <div><span class="muted small">Średnio / mies. (12 mies.)</span><b class="num">${kwh(avgKwh)} kWh</b><span class="num">${zl(avgCost)}</span></div>
+    ${t ? `<div><span class="muted small">Obecne stawki</span><b class="num">${nf2.format(t.price_day)} / ${nf2.format(t.price_night)} zł</b><span class="muted small">dzień / noc, brutto</span></div>`:''}</div></div>`:''}
+  <div class="card">
+    <h2>Historia odczytów</h2>
+    <table><thead><tr><th>Odczyt</th><th>Dzień</th><th>Noc</th><th>Razem</th><th>Koszt</th></tr></thead><tbody>
+    ${[...rows].reverse().map(r=>`<tr class="click" data-act="editReading" data-id="${r.id}"><td>${r.date.slice(8,10)}.${r.date.slice(5,7)}.${r.date.slice(0,4)}</td>${r.base?`<td colspan="4" class="muted small">odczyt początkowy</td>`:`<td class="num">${kwh(r.dd)}</td><td class="num">${kwh(r.nn)}</td><td class="num">${kwh(r.total)}</td><td class="num"><b>${zl(r.cost)}</b></td>`}</tr>`).join("") || '<tr><td colspan="5" class="muted">Brak odczytów</td></tr>'}
+    </tbody></table>
+  </div>
+  <div class="card">
+    <details><summary>Stawki za prąd (${S.tariffs.length})</summary>
+      <p class="muted small">Koszt = zużycie × cena taryfy + opłaty stałe + zużycie × opłaty od kWh. Każdy odczyt liczy się po stawkach obowiązujących w dniu odczytu.</p>
+      <table><thead><tr><th>Od dnia</th><th>Dzień</th><th>Noc</th><th>Stałe / mies.</th><th>Od kWh</th></tr></thead><tbody>
+      ${[...S.tariffs].sort((a,b)=>a.valid_from<b.valid_from?1:-1).map(t=>`<tr class="click" data-act="editTariff" data-id="${t.id}"><td>${t.valid_from}</td><td class="num">${nf2.format(t.price_day)}</td><td class="num">${nf2.format(t.price_night)}</td><td class="num">${nf2.format(t.fixed_fee)}</td><td class="num">${nf2.format(t.per_kwh_fee)}</td></tr>`).join("")}
+      </tbody></table>
+      <button class="btn ghost sm" data-act="addTariff" style="margin-top:10px">+ Nowe stawki</button></details>
+  </div>
+  <div class="card">
+    <details><summary>Kalkulator urządzenia</summary>
+      <div class="grid g3" style="margin-top:8px" id="devCalc">
+        <div><label>Moc (W)</label><input id="dc-w" inputmode="decimal" value="2000"></div>
+        <div><label>Czas pracy</label><input id="dc-t" inputmode="decimal" value="1"></div>
+        <div><label>Jednostka</label><select id="dc-u"><option value="60">minut</option><option value="1" selected>godzin</option><option value="0.0416667">dni</option></select></div>
+      </div><p id="dc-out" class="num" style="margin:10px 0 0"></p></details>
+  </div>`;
+}
+function previewReading(){
+  const f = $("#readingForm"); if (!f) return; const out = $("#readingPreview");
+  const rows = usageRows(), date = f.date.value;
+  const prev = [...rows].filter(r=>r.date < date).pop() || rows[rows.length-1];
+  const d = parseNum(f.day.value), n = parseNum(f.night.value);
+  if (!prev || isNaN(d) || isNaN(n)) { out.textContent = "Wpisz odczyty, aby zobaczyć szacowany koszt."; return; }
+  const du = f.dayUsed.value ? parseNum(f.dayUsed.value) : d - num(prev.day_kwh);
+  const nu = f.nightUsed.value ? parseNum(f.nightUsed.value) : n - num(prev.night_kwh);
+  if (du < 0 || nu < 0) { out.innerHTML = '<span class="neg">Odczyt jest niższy niż poprzedni – jeśli wymieniono licznik, wpisz zużycie ręcznie.</span>'; return; }
+  const c = tariffCost(date, du, nu, parseInt(f.months.value)||1);
+  out.innerHTML = `Zużycie od ${prev.date.slice(8,10)}.${prev.date.slice(5,7)}: <b>${kwh(du)}</b> kWh dzień + <b>${kwh(nu)}</b> kWh noc = <b>${kwh(du+nu)} kWh</b> · szacowany koszt <b>${zl(c)}</b>`;
+}
+function editReading(id){
+  const r = S.electricity_readings.find(x=>x.id===id);
+  openDialog(`<h2>Edytuj odczyt</h2>
+    <div class="grid g3">${fld("Data","date",r.date,'type="date" required')}${fld("Dzień (kWh)","day",r.day_kwh,'inputmode="decimal" required')}${fld("Noc (kWh)","night",r.night_kwh,'inputmode="decimal" required')}</div>
+    <div class="grid g3">${fld("Zużycie dzień","dayUsed",r.day_used??"",'inputmode="decimal" placeholder="auto"')}${fld("Zużycie noc","nightUsed",r.night_used??"",'inputmode="decimal" placeholder="auto"')}${fld("Miesięcy","months",r.months||1,'inputmode="numeric"')}</div>${actions(true)}`,
+    async fd => { const d=parseNum(fd.get("day")), n=parseNum(fd.get("night")); if (isNaN(d)||isNaN(n)){ alert("Podaj odczyty"); return false; }
+      const du=fd.get("dayUsed"), nu=fd.get("nightUsed");
+      await store.update("electricity_readings", id, { date:fd.get("date"), day_kwh:d, night_kwh:n, day_used: du===""?null:parseNum(du), night_used: nu===""?null:parseNum(nu), months: parseInt(fd.get("months"))||1 }); toast("Zapisano"); },
+    { onDelete: () => store.remove("electricity_readings", id) });
+}
+function tariffDialog(t){
+  const v = t || (() => { const l = tariffFor(todayStr()) || {}; return { valid_from: todayStr(), price_day:l.price_day||"", price_night:l.price_night||"", fixed_fee:l.fixed_fee||"", per_kwh_fee:l.per_kwh_fee||0, note:"" }; })();
+  const dec = x => String(x).replace(".",",");
+  openDialog(`<h2>${t?'Edytuj stawki':'Nowe stawki'}</h2>
+    <div class="grid g2">${fld("Obowiązują od dnia","valid_from",v.valid_from,'type="date" required')}${fld("Notatka","note",v.note||"")}</div>
+    <div class="grid g2">${fld("Cena dzienna brutto (zł/kWh)","price_day",dec(v.price_day),'inputmode="decimal" required')}${fld("Cena nocna brutto (zł/kWh)","price_night",dec(v.price_night),'inputmode="decimal" required')}</div>
+    <div class="grid g2">${fld("Opłaty stałe razem (zł/mies.)","fixed_fee",dec(v.fixed_fee),'inputmode="decimal" required')}${fld("Opłaty od kWh razem (zł/kWh)","per_kwh_fee",dec(v.per_kwh_fee),'inputmode="decimal" required')}</div>
+    <p class="muted small" style="margin:0">Opłaty stałe: układ 3-fazowy, abonamentowa, przejściowa itp. – zsumuj je. Opłaty od kWh: kogeneracyjna, jakościowa, zmienna sieciowa – zsumuj.</p>${actions(!!t)}`,
+    async fd => { const row = { valid_from:fd.get("valid_from"), note:fd.get("note").trim(), price_day:parseNum(fd.get("price_day")), price_night:parseNum(fd.get("price_night")), fixed_fee:parseNum(fd.get("fixed_fee")), per_kwh_fee:parseNum(fd.get("per_kwh_fee")) };
+      if ([row.price_day,row.price_night,row.fixed_fee,row.per_kwh_fee].some(isNaN)){ alert("Uzupełnij wszystkie kwoty"); return false; }
+      if (t) await store.update("tariffs", t.id, row); else await store.insert("tariffs", row); toast("Zapisano"); },
+    t ? { onDelete: () => store.remove("tariffs", t.id) } : {});
+}
+function calcDevice(){
+  const w = parseNum($("#dc-w")?.value), t = parseNum($("#dc-t")?.value), u = parseFloat($("#dc-u")?.value);
+  const out = $("#dc-out"); if (!out) return;
+  const tr = tariffFor(todayStr()); if (isNaN(w)||isNaN(t)||!tr){ out.textContent=""; return; }
+  const h = u===60 ? t/60 : u===1 ? t : t*24;
+  const k = w*h/1000, price = num(tr.price_day) + num(tr.per_kwh_fee);
+  out.innerHTML = `Zużycie: <b>${nf2.format(k)} kWh</b> · koszt w taryfie dziennej: <b>${zl(k*price)}</b>`;
+}
+
+/* ============================================================ tab: budowa */
+function viewBudowa(){
+  const items = [...S.construction].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const total = sum(items, x=>x.amount);
+  const byStage = {}; items.forEach(x => byStage[x.stage||"Inne"] = (byStage[x.stage||"Inne"]||0) + num(x.amount));
+  const stages = Object.entries(byStage).sort((a,b)=>b[1]-a[1]);
+  const groups = {}; items.forEach(x => (groups[monthOf(x.date)] ||= []).push(x));
+  const allStages = [...new Set([...stages.map(s=>s[0]), "Projekt i geodezja","Zakup działki","Prace ziemne i fundamenty","Stan surowy","Media i działka","Dach","Instalacje","Wykończenie","Inne"])];
+  return `
+  <div class="card"><span class="muted small">Wydano na budowę łącznie</span><span class="bigsum num" style="display:block">${zl(total)}</span>
+    <div style="margin-top:10px">${hbars(stages.map(([name,value])=>({name,value})))}</div></div>
+  <div class="card"><h2>Nowy wydatek na budowę</h2>
+    <form data-form="addBuild" class="grid" autocomplete="off">
+      <div class="grid g2"><div><label>Kwota (zł)</label><input name="amount" inputmode="decimal" placeholder="0,00" required></div><div><label>Data</label><input name="date" type="date" value="${todayStr()}" required></div></div>
+      <div><label>Opis</label><input name="description" list="bdesc" placeholder="np. Materiał na strop" required><datalist id="bdesc">${[...new Set(items.map(x=>x.description))].slice(0,60).map(d=>`<option value="${esc(d)}">`).join("")}</datalist></div>
+      <div><label>Etap</label><input name="stage" list="stages" placeholder="np. Stan surowy" value="${esc(items[0]?.stage||"")}"><datalist id="stages">${allStages.map(s=>`<option value="${esc(s)}">`).join("")}</datalist></div>
+      <button class="btn">Dodaj</button></form></div>
+  ${Object.keys(groups).sort().reverse().map(m=>`<div class="card list"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>${monthLabel(m)}</h2><b class="num">${zl(sum(groups[m],x=>x.amount))}</b></div>
+    ${groups[m].map(x=>`<div class="item" data-act="editBuild" data-id="${x.id}"><div class="t"><b>${esc(x.description)}</b><span class="small muted"><span class="pill">${esc(x.stage||"Inne")}</span>${x.date.slice(8,10)}.${x.date.slice(5,7)}</span></div><span class="num"><b>${zl(x.amount)}</b></span></div>`).join("")}</div>`).join("")}`;
+}
+function editBuild(id){
+  const x = S.construction.find(v=>v.id===id);
+  openDialog(`<h2>Edytuj wydatek budowy</h2>
+    <div class="grid g2">${fld("Kwota (zł)","amount",String(x.amount).replace(".",","),'inputmode="decimal" required')}${fld("Data","date",x.date,'type="date" required')}</div>
+    ${fld("Opis","description",x.description,"required")}${fld("Etap","stage",x.stage||"")}${actions(true)}`,
+    async fd => { const a=parseNum(fd.get("amount")); if(!(a>0)){ alert("Podaj kwotę"); return false; }
+      await store.update("construction", id, { amount:a, date:fd.get("date"), description:fd.get("description").trim(), stage:fd.get("stage").trim() }); toast("Zapisano"); },
+    { onDelete: () => store.remove("construction", id) });
+}
+
+/* ============================================================ tab: wykresy */
+function viewWykresy(){
+  const nowM = todayStr().slice(0,7);
+  const allM = [...S.expenses.map(e=>monthOf(e.date)), ...S.construction.map(x=>monthOf(x.date))].filter(m=>m<=nowM).sort();
+  const first = allM[0] || nowM;
+  let start = ui.range === 0 ? first : addMonth(nowM, -(ui.range-1)); if (start < first) start = first;
+  const months = []; for (let m = start; m <= nowM; m = addMonth(m,1)) months.push(m);
+  const exp = m => sum(S.expenses.filter(e=>monthOf(e.date)===m), e=>e.amount);
+  const bld = m => sum(S.construction.filter(x=>monthOf(x.date)===m), x=>x.amount);
+  const series = [{ name:"Wydatki", color:"var(--c1)", values: months.map(exp) }];
+  if (ui.withBuild) series.push({ name:"Budowa", color:"var(--c2)", values: months.map(bld) });
+  const avg = months.length ? sum(series[0].values)/months.length : 0;
+  // categories
+  const cats = {}; S.expenses.filter(e=>monthOf(e.date)>=start && monthOf(e.date)<=nowM).forEach(e => cats[e.category]=(cats[e.category]||0)+num(e.amount));
+  let cl = Object.entries(cats).sort((a,b)=>b[1]-a[1]); const top = cl.slice(0,10).map(([name,value])=>({name,value}));
+  if (cl.length>10) top.push({ name:"Pozostałe", value: sum(cl.slice(10), x=>x[1]) });
+  // electricity
+  const ur = usageRows().filter(r=>!r.base && monthOf(r.date)>=start);
+  const elLabels = ur.map(r=>monthShort(monthOf(r.date)));
+  // construction cumulative
+  const bm = [...new Set(S.construction.map(x=>monthOf(x.date)))].sort();
+  const cum = []; let acc = 0; const cumLabels = [];
+  if (bm.length){ for (let m = bm[0]; m <= (bm[bm.length-1] > nowM ? bm[bm.length-1] : nowM); m = addMonth(m,1)){ acc += bld(m); cum.push(acc); cumLabels.push(monthShort(m)); } }
+  const stg = {}; S.construction.forEach(x => stg[x.stage||"Inne"] = (stg[x.stage||"Inne"]||0)+num(x.amount));
+  const legend = s => `<div class="legend">${s.map(x=>`<span><i style="background:${x.color}"></i>${x.name}</span>`).join("")}</div>`;
+  return `
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0">
+    <div class="seg" role="group" aria-label="Zakres">${[[6,"6 mies."],[12,"12 mies."],[24,"2 lata"],[0,"Wszystko"]].map(([v,l])=>`<button class="${ui.range===v?'on':''}" data-act="range" data-v="${v}">${l}</button>`).join("")}</div>
+    <label style="display:flex;gap:8px;align-items:center;margin:0;font-size:.9rem;color:var(--ink)"><input type="checkbox" style="width:20px;min-height:20px" data-act="toggleBuild" ${ui.withBuild?'checked':''}> z budową</label>
+  </div>
+  <div class="card"><h2>Wydatki miesięczne</h2>${legend(series)}${barChart({labels:months.map(monthShort), series})}
+    <p class="muted small" style="margin:6px 0 0">Średnio ${zl0(avg)} miesięcznie${ui.withBuild?' (bez budowy)':''}.</p></div>
+  <div class="card"><h2>Na co idą pieniądze</h2>${hbars(top)}</div>
+  <div class="card"><h2>Zużycie prądu (kWh)</h2>${legend([{name:"Taryfa dzienna",color:"var(--c1)"},{name:"Taryfa nocna",color:"var(--c3)"}])}
+    ${barChart({labels:elLabels, series:[{name:"Dzień",color:"var(--c1)",values:ur.map(r=>r.dd)},{name:"Noc",color:"var(--c3)",values:ur.map(r=>r.nn)}], fmt:v=>kwh(v)+" kWh"})}</div>
+  <div class="card"><h2>Koszt prądu (zł)</h2>${barChart({labels:elLabels, series:[{name:"Koszt",color:"var(--c2)",values:ur.map(r=>r.cost)}], fmt:zl})}</div>
+  <div class="card"><h2>Budowa – narastająco</h2>${lineChart({labels:cumLabels, values:cum, name:"Łącznie", color:"var(--c2)"})}
+    <h2 style="margin-top:14px">Budowa wg etapów</h2>${hbars(Object.entries(stg).sort((a,b)=>b[1]-a[1]).map(([name,value])=>({name,value})))}</div>`;
+}
+
+/* ============================================================ settings / import / export */
+function counts(){ return TABLES.map(t=>`${S[t].length} – ${({expenses:"wydatki",month_plans:"pozycje planu",electricity_readings:"odczyty prądu",tariffs:"stawki",construction:"budowa"})[t]}`).join("<br>"); }
+function openSettings(){
+  openDialog(`<h2>Ustawienia</h2>
+    <p class="small muted" style="margin:0">${demo ? "Tryb demo – dane są tylko w tej przeglądarce." : "Zalogowano jako <b>"+esc(userEmail)+"</b>."}</p>
+    <p class="small" style="margin:0">${counts()}</p>
+    <button type="button" class="btn ghost" data-act="exportData">Pobierz kopię zapasową (JSON)</button>
+    <button type="button" class="btn ghost" data-act="pickImport">Importuj dane z pliku JSON</button>
+    ${demo?'<button type="button" class="btn danger" data-act="wipeDemo">Wyczyść dane demo</button>':'<button type="button" class="btn danger" data-act="logout">Wyloguj</button>'}
+    <div class="actions"><span class="spacer"></span><button class="btn ghost" data-cancel formnovalidate>Zamknij</button></div>`, async()=>true);
+}
+function exportData(){
+  const out = { version:1, exported_at:new Date().toISOString() };
+  TABLES.forEach(t => out[t] = S[t].map(({id,created_at,...r}) => r));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+  a.download = "finanse-kopia-"+todayStr()+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+$("#file").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  let d; try { d = JSON.parse(await f.text()); } catch(err){ alert("To nie jest poprawny plik JSON."); return; }
+  const n = TABLES.map(t => Array.isArray(d[t]) ? d[t].length : 0);
+  if (!sum(n)) { alert("W pliku nie ma danych do zaimportowania."); return; }
+  const existing = sum(TABLES, t=>S[t].length);
+  const msg = `Zaimportować do aplikacji:\n${TABLES.map((t,i)=>"• "+t+": "+n[i]).join("\n")}` + (existing ? `\n\nUWAGA: w aplikacji są już dane (${existing} wierszy). Import je DOPISZE – nie zastąpi. Jeśli już raz importowano ten plik, przerwij, żeby nie dublować.` : "");
+  if (!confirm(msg)) return;
+  try {
+    toast("Importuję… nie zamykaj strony");
+    for (const t of TABLES){
+      const rows = (d[t]||[]).map(({id,created_at,...r})=>r); if (!rows.length) continue;
+      for (let i=0;i<rows.length;i+=400){
+        const chunk = rows.slice(i,i+400);
+        if (t==="month_plans") await store.upsertPlans(chunk); else await store.insert(t, chunk);
+      }
+    }
+    await store.loadAll(); dlg.open && dlg.close(); render(); toast("Import zakończony");
+  } catch(err){ fail(err); }
+});
+
+/* ============================================================ render + events */
+const TABS = [["wydatki","💸","Wydatki"],["prad","⚡","Prąd"],["budowa","🏗️","Budowa"],["wykresy","📊","Wykresy"]];
+const TITLES = { wydatki:"Wydatki", prad:"Prąd", budowa:"Budowa domu", wykresy:"Wykresy" };
+function render(){
+  const app = $("#app");
+  const view = { wydatki:viewWydatki, prad:viewPrad, budowa:viewBudowa, wykresy:viewWykresy }[ui.tab]();
+  app.innerHTML = `<div class="top"><h1>${TITLES[ui.tab]}</h1><button class="icon-btn" data-act="settings" aria-label="Ustawienia">⚙︎</button></div>
+    <main>${demo?'<div class="banner">Tryb demo: dane zapisują się tylko w tej przeglądarce. Aby połączyć z bazą, uzupełnij plik config.js.</div>':''}${view}</main>
+    <nav class="tabs"><div class="in">${TABS.map(([k,ic,l])=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-tab="${k}"><span class="ic">${ic}</span>${l}</button>`).join("")}</div></nav>`;
+  if (ui.tab==="prad"){ previewReading(); calcDevice(); }
+}
+const A = {
+  tab(el){ ui.tab = el.dataset.tab; pref.set("tab", ui.tab); render(); scrollTo(0,0); },
+  prevMonth(){ ui.month = addMonth(ui.month,-1); render(); },
+  nextMonth(){ ui.month = addMonth(ui.month,1); render(); },
+  chip(el){ ui.quickCat = ui.quickCat===el.dataset.cat ? "" : el.dataset.cat; const i=$("#f-cat"); if(i) i.value = ui.quickCat; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c.dataset.cat===ui.quickCat)); $("#f-amount")?.focus(); },
+  planRow(el){ ui.quickCat = el.dataset.cat; const amt = +el.dataset.amt; render(); const i=$("#f-amount"); const c=$("#f-cat"); if (c) c.value = ui.quickCat; if (i){ if (amt>0) i.value = String(Math.round(amt*100)/100).replace(".",","); i.focus(); i.select(); i.scrollIntoView({block:"center",behavior:"smooth"}); } },
+  editExpense(el){ editExpense(el.dataset.id); },
+  editPlan(){ editPlan(); },
+  planAdd(){ const w = $("#planrows"); w.insertAdjacentHTML("beforeend", dlg.dataset.planTpl); w.lastElementChild.querySelector("input").focus(); },
+  planDel(el){ el.closest("[data-planrow]").remove(); },
+  editReading(el){ editReading(el.dataset.id); },
+  editTariff(el){ tariffDialog(S.tariffs.find(t=>t.id===el.dataset.id)); },
+  addTariff(){ tariffDialog(null); },
+  editBuild(el){ editBuild(el.dataset.id); },
+  range(el){ ui.range = +el.dataset.v; pref.set("range", ui.range); render(); },
+  toggleBuild(el){ ui.withBuild = el.checked; pref.set("withBuild", ui.withBuild); render(); },
+  settings(){ openSettings(); },
+  exportData(){ exportData(); },
+  pickImport(){ $("#file").click(); },
+  async logout(){ await sb.auth.signOut(); dlg.close(); location.reload(); },
+  wipeDemo(){ if (confirm("Usunąć wszystkie dane demo z tej przeglądarki?")){ localStorage.removeItem(DEMO_KEY); TABLES.forEach(t=>S[t]=[]); dlg.close(); render(); } }
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  if (el.dataset.act === "toggleBuild") return; // handled on change
+  const f = A[el.dataset.act]; if (f) f(el, e);
+});
+document.addEventListener("change", e => { const el = e.target.closest('[data-act="toggleBuild"]'); if (el) A.toggleBuild(el); });
+document.addEventListener("input", e => {
+  if (e.target.closest("#readingForm")) previewReading();
+  if (e.target.closest("#devCalc")) calcDevice();
+});
+document.addEventListener("change", e => { if (e.target.closest("#readingForm")) previewReading(); if (e.target.closest("#devCalc")) calcDevice(); });
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("[data-form]"); if (!f) return; e.preventDefault();
+  const fd = new FormData(f), kind = f.dataset.form, btn = f.querySelector(".btn"); btn.disabled = true;
+  try {
+    if (kind==="addExpense"){
+      const a = parseNum(fd.get("amount")), cat = fd.get("category").trim();
+      if (!(a>0)) { alert("Podaj kwotę większą od zera"); return; }
+      await store.insert("expenses", { date: fd.get("date"), amount:a, category:cat, description: fd.get("description").trim() });
+      ui.month = fd.get("date").slice(0,7); ui.quickCat = ""; render(); toast(`Dodano: ${zl(a)} – ${cat}`); $("#f-amount")?.focus();
+    } else if (kind==="addReading"){
+      const d = parseNum(fd.get("day")), n = parseNum(fd.get("night"));
+      if (isNaN(d)||isNaN(n)) { alert("Podaj oba odczyty"); return; }
+      const du = fd.get("dayUsed"), nu = fd.get("nightUsed");
+      if (S.electricity_readings.some(r=>r.date===fd.get("date"))) { alert("Odczyt z tą datą już istnieje – edytuj go na liście."); return; }
+      await store.insert("electricity_readings", { date: fd.get("date"), day_kwh:d, night_kwh:n, months: parseInt(fd.get("months"))||1, day_used: du===""?null:parseNum(du), night_used: nu===""?null:parseNum(nu) });
+      render(); toast("Odczyt zapisany");
+    } else if (kind==="addBuild"){
+      const a = parseNum(fd.get("amount")); if (!(a>0)) { alert("Podaj kwotę większą od zera"); return; }
+      await store.insert("construction", { date: fd.get("date"), amount:a, description: fd.get("description").trim(), stage: fd.get("stage").trim() });
+      render(); toast(`Dodano: ${zl(a)}`);
+    } else if (kind==="login"){
+      const { error } = await sb.auth.signInWithPassword({ email: fd.get("email"), password: fd.get("password") });
+      if (error) { alert("Nie udało się zalogować: " + error.message); return; }
+      location.reload();
+    }
+  } catch(err){ fail(err); }
+  finally { btn.disabled = false; }
+});
+
+/* ============================================================ init */
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Nie udało się załadować biblioteki")); document.head.appendChild(s); }); }
+async function init(){
+  const app = $("#app");
+  try {
+    if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY){ demo = true; }
+    else {
+      await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
+      sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+      const { data } = await sb.auth.getSession();
+      if (!data.session){
+        app.innerHTML = `<div class="login"><h1 style="margin-bottom:14px">Domowe finanse</h1><div class="card"><form data-form="login" class="grid"><div><label>E-mail</label><input name="email" type="email" autocomplete="username" required></div><div><label>Hasło</label><input name="password" type="password" autocomplete="current-password" required></div><button class="btn">Zaloguj</button></form></div></div>`;
+        return;
+      }
+      userEmail = data.session.user.email;
+    }
+    app.innerHTML = '<p class="muted" style="text-align:center;margin-top:30vh">Ładowanie…</p>';
+    await store.loadAll(); render();
+  } catch(err){ console.error(err); app.innerHTML = `<div class="login"><div class="card"><h2>Błąd</h2><p>${esc(err.message||err)}</p><p class="muted small">Sprawdź konfigurację w pliku config.js i czy tabele zostały utworzone (schema.sql).</p></div></div>`; }
+}
+init();
+</script>
+</body>
+</html>
