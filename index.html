@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Domowe finanse</title>
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#f5f4ef">
+<script>try{var t=JSON.parse(localStorage.getItem("fin:theme")||'"auto"');if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Finanse">
@@ -13,17 +14,25 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{
+  color-scheme:light;
   --bg:#f5f4ef; --card:#fff; --ink:#1d1c1a; --muted:#6a685f; --line:#e5e2d8; --soft:#efede4;
-  --accent:#0f766e; --accent-ink:#fff; --bad:#b42318; --good:#15803d; --warn:#b45309;
-  --c1:#0f766e; --c2:#d97706; --c3:#6366f1; --bar:#e9e6db;
+  --accent:#2563eb; --accent-ink:#fff; --bad:#b42318; --good:#15803d; --warn:#b45309;
+  --c1:#2563eb; --c2:#d97706; --c3:#7c3aed; --bar:#e9e6db;
   --r:14px; --shadow:0 1px 2px rgba(0,0,0,.05);
 }
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
     --bg:#141412; --card:#1e1d1a; --ink:#f2f0e9; --muted:#a3a198; --line:#34322d; --soft:#2a2823;
-    --accent:#2dd4bf; --accent-ink:#04211e; --bad:#f87171; --good:#4ade80; --warn:#fbbf24;
-    --c1:#2dd4bf; --c2:#fbbf24; --c3:#a5b4fc; --bar:#2c2a25; --shadow:none;
+    --accent:#60a5fa; --accent-ink:#071a3a; --bad:#f87171; --good:#4ade80; --warn:#fbbf24;
+    --c1:#60a5fa; --c2:#fbbf24; --c3:#c4b5fd; --bar:#2c2a25; --shadow:none;
   }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141412; --card:#1e1d1a; --ink:#f2f0e9; --muted:#a3a198; --line:#34322d; --soft:#2a2823;
+  --accent:#60a5fa; --accent-ink:#071a3a; --bad:#f87171; --good:#4ade80; --warn:#fbbf24;
+  --c1:#60a5fa; --c2:#fbbf24; --c3:#c4b5fd; --bar:#2c2a25; --shadow:none;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -142,6 +151,16 @@ function toast(msg){
   const t = document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.remove(), 2600);
 }
+
+/* ============================================================ theme */
+function applyTheme(mode){
+  const root = document.documentElement;
+  if (mode==="light"||mode==="dark") root.setAttribute("data-theme", mode); else root.removeAttribute("data-theme");
+  const dark = mode==="dark" || (mode!=="light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#141412" : "#f5f4ef");
+}
+applyTheme(pref.get("theme","auto"));
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(pref.get("theme","auto"))); } catch(e){}
 
 /* ============================================================ state */
 const S = { expenses:[], month_plans:[], electricity_readings:[], tariffs:[], construction:[] };
@@ -349,6 +368,7 @@ function openDialog(html, onSubmit, extra={}){
   const first = $("input:not([type=hidden]),select", f); if (first && matchMedia("(pointer:fine)").matches) first.focus();
 }
 function fail(err){ console.error(err); alert("Nie udało się zapisać: " + (err.message || err)); }
+const isoToPl = d => d ? d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4) : "";
 const fld = (label, name, val="", attrs="") => `<div><label>${label}</label><input name="${name}" value="${esc(val)}" ${attrs}></div>`;
 const actions = (del) => `<div class="actions">${del?'<button class="btn danger" data-del formnovalidate>Usuń</button>':''}<span class="spacer"></span><button class="btn ghost" data-cancel formnovalidate>Anuluj</button><button class="btn">Zapisz</button></div>`;
 const catList = () => `<datalist id="cats">${categoriesByUse().map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
@@ -478,7 +498,7 @@ function viewPrad(){
     <details><summary>Stawki za prąd (${S.tariffs.length})</summary>
       <p class="muted small">Koszt = zużycie × cena taryfy + opłaty stałe + zużycie × opłaty od kWh. Każdy odczyt liczy się po stawkach obowiązujących w dniu odczytu.</p>
       <table><thead><tr><th>Od dnia</th><th>Dzień</th><th>Noc</th><th>Stałe / mies.</th><th>Od kWh</th></tr></thead><tbody>
-      ${[...S.tariffs].sort((a,b)=>a.valid_from<b.valid_from?1:-1).map(t=>`<tr class="click" data-act="editTariff" data-id="${t.id}"><td>${t.valid_from}</td><td class="num">${nf2.format(t.price_day)}</td><td class="num">${nf2.format(t.price_night)}</td><td class="num">${nf2.format(t.fixed_fee)}</td><td class="num">${nf2.format(t.per_kwh_fee)}</td></tr>`).join("")}
+      ${[...S.tariffs].sort((a,b)=>a.valid_from<b.valid_from?1:-1).map(t=>`<tr class="click" data-act="editTariff" data-id="${t.id}"><td>${isoToPl(t.valid_from)}</td><td class="num">${nf2.format(t.price_day)}</td><td class="num">${nf2.format(t.price_night)}</td><td class="num">${nf2.format(t.fixed_fee)}</td><td class="num">${nf2.format(t.per_kwh_fee)}</td></tr>`).join("")}
       </tbody></table>
       <button class="btn ghost sm" data-act="addTariff" style="margin-top:10px">+ Nowe stawki</button></details>
   </div>
@@ -611,6 +631,7 @@ function openSettings(){
   openDialog(`<h2>Ustawienia</h2>
     <p class="small muted" style="margin:0">${demo ? "Tryb demo – dane są tylko w tej przeglądarce." : "Zalogowano jako <b>"+esc(userEmail)+"</b>."}</p>
     <p class="small" style="margin:0">${counts()}</p>
+    <div><label>Motyw</label><div class="seg" id="themeSeg">${[["auto","Auto"],["light","Jasny"],["dark","Ciemny"]].map(([v,l])=>`<button type="button" class="${pref.get("theme","auto")===v?'on':''}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div></div>
     <button type="button" class="btn ghost" data-act="exportData">Pobierz kopię zapasową (JSON)</button>
     <button type="button" class="btn ghost" data-act="pickImport">Importuj dane z pliku JSON</button>
     ${demo?'<button type="button" class="btn danger" data-act="wipeDemo">Wyczyść dane demo</button>':'<button type="button" class="btn danger" data-act="logout">Wyloguj</button>'}
@@ -657,6 +678,7 @@ function render(){
 }
 const A = {
   tab(el){ ui.tab = el.dataset.tab; pref.set("tab", ui.tab); render(); scrollTo(0,0); },
+  theme(el){ pref.set("theme", el.dataset.v); applyTheme(el.dataset.v); document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("on", b===el)); },
   pickMonth(){ openMonthPicker(); },
   pickerYear(el){ const b = $("#pickerBody"), y = +b.dataset.year + (+el.dataset.d); b.dataset.year = y; b.innerHTML = pickerHtml(y); },
   setMonth(el){ ui.month = el.dataset.m; dlg.close(); render(); scrollTo(0,0); },
