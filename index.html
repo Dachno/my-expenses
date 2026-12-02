@@ -406,10 +406,18 @@ function viewWydatki(){
   const planCats = new Set(plan.rows.map(p=>p.category));
   const spentOnPlan = sum(plan.rows, p=>actual[p.category]||0);
   const offPlan = total - spentOnPlan;
+  const pastMonth = m < todayStr().slice(0,7);
+  const planNote = (a, pl) => {
+    const left = pl - a;
+    if (a > pl + .5) return `<span class="neg">ponad plan ${nf0.format(a-pl)} zł</span>`;
+    if (a <= .5 && left > .5 && pastMonth) return `<span>bez płatności</span>`;
+    if (left > .5 && pastMonth) return `<span class="pos">mniej o ${nf0.format(left)} zł</span>`;
+    return `<span>zostało ${nf0.format(Math.max(left,0))} zł</span>`;
+  };
   const rows = [...plan.rows].sort((a,b)=>num(b.planned)-num(a.planned)).map(p=>{
     const a = actual[p.category]||0, pl = num(p.planned), left = pl - a, pct = pl ? Math.min(100, a/pl*100) : 0;
     return `<div class="planrow" data-act="planRow" data-cat="${esc(p.category)}" data-amt="${Math.max(left,0)}">
-      <div class="l"><span>${esc(p.category)}</span><span class="num small muted">${nf0.format(a)} / ${nf0.format(pl)} zł · ${left>=0 ? '<span>zostało '+nf0.format(left)+'</span>' : '<span class="neg">ponad plan '+nf0.format(-left)+'</span>'}</span></div>
+      <div class="l"><span>${esc(p.category)}</span><span class="num small muted">${nf0.format(a)} / ${nf0.format(pl)} zł · ${planNote(a, pl)}</span></div>
       <div class="bar ${a>pl+.5?'over':''}"><i style="width:${pct}%"></i></div></div>`;
   }).join("");
   const chips = quickCats().map(c=>`<button type="button" class="chip ${ui.quickCat===c?'on':''}" data-act="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
