@@ -625,10 +625,12 @@ function viewBudowa(){
   const total = sum(items, x=>x.amount);
   const byStage = {}; items.forEach(x => byStage[x.stage||"Inne"] = (byStage[x.stage||"Inne"]||0) + num(x.amount));
   const stages = Object.entries(byStage).sort((a,b)=>b[1]-a[1]);
+  const land = byStage["Zakup działki"] || 0;
   const groups = {}; items.forEach(x => (groups[monthOf(x.date)] ||= []).push(x));
   const allStages = [...new Set([...stages.map(s=>s[0]), "Projekt i geodezja","Zakup działki","Prace ziemne i fundamenty","Stan surowy","Media i działka","Dach","Instalacje","Wykończenie","Inne"])];
   return `
-  <div class="card"><span class="muted small">Wydano na budowę łącznie</span><span class="bigsum num" style="display:block">${zl(total)}</span>
+  <div class="card"><div class="stat" style="gap:8px 20px;flex-wrap:nowrap"><div><span class="muted small">Wydano łącznie</span><span class="bigsum num" style="display:block;font-size:clamp(1.15rem,5.4vw,1.9rem)">${zl(total)}</span></div>
+    ${land>0 ? `<div><span class="muted small">Bez zakupu działki</span><span class="bigsum num" style="display:block;color:var(--accent);font-size:clamp(1.15rem,5.4vw,1.9rem)">${zl(total-land)}</span></div>` : ""}</div>
     <div style="margin-top:10px">${hbars(stages.map(([name,value])=>({name,value})))}</div></div>
   <div class="card"><h2>Nowy wydatek na budowę</h2>
     <form data-form="addBuild" class="grid" autocomplete="off">
